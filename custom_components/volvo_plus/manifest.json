@@ -1,0 +1,13 @@
+{
+  "domain": "volvo_plus",
+  "name": "Volvo Plus",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": ["application_credentials", "frontend", "http", "panel_custom"],
+  "documentation": "https://github.com/OWNER/volvo_plus",
+  "integration_type": "device",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/OWNER/volvo_plus/issues",
+  "requirements": [],
+  "version": "0.4.0"
+}

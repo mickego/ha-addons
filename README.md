@@ -1,44 +1,140 @@
-# Home Assistant add-ons
+# Volvo Plus för Home Assistant
 
-Two add-ons for Home Assistant. Add this repository under *Settings → Add-ons → Add-on store → ⋮ → Repositories*.
+En inbyggd-liknande Volvo-integration (som [den officiella](https://www.home-assistant.io/integrations/volvo)) byggd direkt mot Volvos developer-API:er (Connected Vehicle v2, Energy v2, Location v1), med förbättringar för pålitlighet, kontroll över API-budgeten och svenskt språk.
 
----
+> **Obs:** Detta är en *custom integration* (`custom_components/volvo_plus`), inte ett add-on. Add-ons är separata containrar och kan inte skapa enheter och entiteter i Home Assistant på det här sättet, så en integration är rätt format för det som Volvo-integrationen gör. Den ligger under eget namn (`volvo_plus`) så den inte krockar med den officiella.
+>
+> **Status:** Skriven mot Volvos publika API-dokumentation och Home Assistants källkod, och logiken (API-klient, pollning, back-off) är enhetstestad mot en låtsas-server. Den är **inte testad mot en riktig bil eller ett riktigt Volvo-konto** ännu. Skicka diagnostik (Inställningar → Enheter → Volvo Plus → Ladda ner diagnostik) om något beter sig konstigt.
 
-# Reminders Pro · Påminnelser Pro
+## Förbättringar jämfört med den officiella integrationen
 
-**EN** – A pure reminder add-on with total freedom: every 3rd day, every other week on Monday and Thursday, every other month, the last Friday of the month, 3 March every year, every 20 minutes between 08 and 17 … with start, end, "after N times", exceptions and pause, and correct summer/winter time. Notify by mobile push (with **Done · Snooze · Skip**), repeat until acknowledged, persistent notification, voice, sound, any notify service (Telegram, e-mail …), call a service, set an entity or fire an event. Quiet hours, "only if someone is home", calendar entity, sensors and dashboard cards that work through Nabu Casa. Swedish, English, German, French, Norwegian and Finnish.
+| Område | Volvo Plus |
+|---|---|
+| **API-budget** | Egna uppdateringsintervall per datagrupp (Alternativ), med live-uppskattning av anrop/dygn mot Volvos gräns på 10 000. Inställningar som skulle överskrida budgeten nekas. |
+| **Adaptiv uppdatering** | Motor/statistik/batteri/bränsle uppdateras tätare medan bilen körs eller laddas, annars lugnare. |
+| **Tåligt vid fel** | En flaksig endpoint gör inte entiteter `unavailable`: senaste värden behålls i upp till 3 misslyckade omgångar. HTTP 429 (för många anrop) ger automatisk back-off 15 → 60 min och återgår när det fungerar. |
+| **Anropsräknare** | Sensor *API-anrop idag* (sparas över omstarter) med gräns, kvar och fördelning per endpoint. |
+| **Färskhet** | Varje entitet har attributet `reported_by_car` (bilens egen tidsstämpel) så du ser hur gammal datan är. |
+| **Bilder** | Volvos bilder på just din bil som `image`-entiteter (exteriör, interiör). |
+| **Samlade sensorer** | *Någon dörr öppen*, *Något fönster öppet*, *Däcktrycksproblem* (med attributet `active` som listar vilka). Plus *Laddare ansluten* och *Laddar* som riktiga binära sensorer. |
+| **Alla kommandon** | Tjänsten `volvo_plus.execute_command` skickar vilket kommando bilen stödjer (`/commands`), även sådana som saknar knapp. |
+| **Efter kommando** | Bilen läses av automatiskt några sekunder efter lås/knapptryck så att statusen stämmer. `DELIVERED` räknas som lyckat (bilen har tagit emot kommandot). |
+| **Okända värden** | Om Volvo inför ett nytt statusvärde visas `unknown` + en loggvarning, i stället för att entiteten kraschar. |
+| **Volvo ID-migrering** | Stöder både nya och gamla Volvo ID och visar en reparationsnotis om din API-applikation fortfarande är den gamla (slutar fungera **2027-01-31**). |
+| **Språk** | Svenska och engelska. |
+| **Diagnostik** | Nedladdningsbar diagnostik med känsliga fält (token, API-nyckel, VIN, position) maskade. |
 
-**SV** – Ett rent påminnelse-add-on med full frihet: var 3:e dag, varannan vecka mån+tors, varannan månad, sista fredagen i månaden, varje år 3 mars, var 20:e minut mellan 08 och 17 … med start, slut, ”efter N gånger”, undantag, paus och rätt sommar-/vintertid. Meddela via mobilpush (med **Klart · Snooze · Hoppa över**), upprepa tills kvitterat, persistent notis, röst, ljud, valfri notify-tjänst, anropa tjänst, sätt entitet eller skicka event. Tysta timmar, ”bara om någon är hemma”, kalenderentitet, sensorer och dashboardkort som fungerar via Nabu Casa.
+Det som Volvos publika API **inte** erbjuder (och därför inte finns här heller): liveuppdateringar, faktiskt däcktryck i bar/kPa (bara status), luftrenare, schemalagd klimatisering, klimatiseringsstatus och start/stopp av laddning.
 
-Open the **Påminnelser** panel in the sidebar after starting the add-on. Documentation: the *Documentation* tab and the **Help** tab in the panel. Illustrated guides (PDF, Swedish and English) are in `reminders_pro/docs/`.
+## Dashboard (sidebar: "Volvo")
 
-### Highlights
-- No-code form with a live preview of the next 10 occurrences
-- Intervals, calendar rules, several times per day, start/end/count/exceptions/pause
-- Push with Done · Snooze · Skip, repeat until acknowledged, TTS, sound, any notify service
-- Own text with `{title}`, `{date}`, `{state:sensor.x}` …
-- Quiet hours (postpone or skip), only-if-home
-- `calendar.reminders_pro`, `sensor.reminders_pro_*`, events, dashboard cards
-- Own buttons that toggle entities, start automations or call services; Android TV / Fire TV notification; conditions on entity state
-- Categories/colours, export/import
+Integrationen lägger till en panel i sidomenyn med instrumentvy (batteri- och räckviddsmätare, bilbild), kontrollknappar (lås, lås upp, blinka, tuta, värmare, motorstart m.fl.), bilens status uppifrån (dörrar, fönster, däck), kort för batteri/laddning, räckvidd, körning, service, däck, varningar, plats och anslutning, samt en sökbar lista med **all** data. Lås upp och motorstart kräver bekräftelse.
 
----
+**Automation för värmare och bilstart:** välj *Timer* (t.ex. 20 min) eller *Klockslag* (t.ex. 06:45, valfritt upprepat dagligen/vardagar/helger). Schemat sparas i Home Assistant och körs även med dashboarden stängd och efter omstart. Missade engångsjobb (HA nere vid tidpunkten) körs inte i efterhand. Samma sak via tjänsterna `volvo_plus.schedule_action` / `cancel_schedule`; eventet `volvo_plus_schedule_fired` skickas när det körts (lyckat eller ej) så du kan t.ex. få en push.
 
-# IPTV EPG Reminders · IPTV EPG Påminnelser
+**Servicevarning:** under *Konfigurera* anger du varna-gränser i dagar och km (standard 30 dagar / 1500 km). Binärsensorn *Service snart* slår till när något underskrids eller bilen själv varnar, skapar en notis och skickar eventet `volvo_plus_service_soon`.
 
-**EN** – Search live programs, series and movies (wildcards), browse a TV-guide grid, and set reminders that use Home Assistant notifications. Reminders can also read text aloud (TTS), play sound from a file or URL, call any service, set entities and change channel on your TV box. Written messages can include variables and live entity values. Built-in help, Swedish/English interface.
+> Panelen hittar entiteterna via deras `translation_key`. Om kort står tomma: öppna *All data* längst ned, den visar allt oavsett.
 
-**SV** – Sök live-program, serier och filmer (wildcards), bläddra i en tablå och sätt påminnelser via Home Assistants notiser. Påminnelser kan också läsa upp text (TTS), spela ljud från fil eller URL, anropa valfri tjänst, sätta entiteter och byta kanal på TV-boxen. Egna texter kan innehålla variabler och värden från entiteter. Inbyggd hjälp, svenskt/engelskt gränssnitt.
+## Egna kort på vilken dashboard som helst
 
-Open the **EPG** panel in the sidebar after starting the add-on. Full documentation: see the *Documentation* tab and the **Help** tab inside the panel.
+Modulen laddas automatiskt på alla dashboards, så du behöver inte lägga till någon resurs. Välj *Lägg till kort → Anpassat* eller skriv YAML:
 
-### Highlights
-- Search with `*`, `?`, comma = OR, `-exclude`
-- Program, rule (watch) and time reminders; edit with ✎
-- Notification: push, simple, persistent, voice, or none
-- Your own title/message with `{title}`, `{channel}`, `{state:sensor.x}` …
-- Actions: read aloud, sound (file/URL), any service, set entity
-- Channel change with optional "turn TV on first"
-- Snooze and "change channel" buttons in mobile notifications
-- Quiet hours, only-if-home, favorites
-- Sensors `sensor.epg_*` and events `iptv_epg_reminder` / `iptv_epg_tune` / `iptv_epg_new_titles`
+```yaml
+type: custom:volvo-plus-hero-card
+```
+
+Tillgängliga kort: `volvo-plus-hero-card` (instrument + nyckeltal), `-controls-card`, `-scheduler-card` (värmare + bilstart + aktiva jobb), `-heater-card`, `-car-start-card`, `-jobs-card`, `-status-card`, `-battery-card`, `-range-card`, `-driving-card`, `-service-card`, `-tyres-card`, `-warnings-card`, `-location-card`, `-connection-card`, `-history-card`, `-simple-card`, `-all-data-card`.
+
+Valfria inställningar på alla kort:
+
+```yaml
+type: custom:volvo-plus-controls-card
+controls: [lock, unlock, flash, heat_on, eng_on]   # lock, unlock, flash, honk, honk_flash, heat_on, heat_off, eng_on, eng_off, reduced, refresh
+device_id: <enhets-id>     # om du har flera bilar
+language: sv               # sv / en (annars följer HA)
+accent: "#ff9f1c"          # egen accentfärg
+compact: true              # tätare layout
+```
+
+Egen kombination: `type: custom:volvo-plus-card` med `sections: [pills, hero, controls, service]`.
+
+## Notiser, "klar kl"-värme, historik och larm (v0.4)
+
+**Push-notiser:** under *Konfigurera* fyller du i `Notistjänster`, t.ex. `notify.mobile_app_telefon` (flera med komma). Då skickas en notis när en schemalagd värmare/start körts (eller misslyckats), när service närmar sig och när bilen lämnats olåst eller öppen.
+
+**Larm för olåst/öppen bil:** `Varna när bilen lämnats olåst eller öppen i (min)`, standard 20, 0 stänger av. Larmet skickas en gång per tillfälle, ignoreras när motorn går, och skickar eventet `volvo_plus_left_unsecured` med `reasons`.
+
+**Klar kl:** i schemakorten finns fliken *Klar kl*. Ange när bilen ska vara varm (t.ex. 06:45) och hur många minuter före den ska starta (t.ex. 25), valfritt upprepat. Samma sak i tjänsten: `volvo_plus.schedule_action` med `at: "06:45"` och `lead_minutes: 25`. Programmet vet inte utomhustemperaturen, så förstarten är den tid du själv väljer.
+
+**Historik:** `volvo-plus-history-card` ritar batteri, räckvidd, bränsle, förbrukning och mätarställning (24 h / 7 d / 30 d, peka för värden). Kräver att entiteterna sparas av recordern (standard). Valfritt: `metric: odometer`, `range_hours: 168`.
+
+**Enkelt kort för surfplatta/TV:** `volvo-plus-simple-card` med stor bil, batteri, lås/lås upp, värmare på/av och blinka.
+
+## Förberedelser hos Volvo (en gång)
+
+1. Skapa ett konto på [developer.volvocars.com](https://developer.volvocars.com/) och gå till **API applications**.
+2. Skapa en applikation (en per bil, eftersom gränsen på 10 000 anrop/dygn gäller per applikation). **Publicera** den och **bocka i alla scopes**.
+3. Lägg till redirect-URI: `https://my.home-assistant.io/redirect/oauth`
+4. Notera **Client ID**, **Client secret** och **VCC API key** (primär eller sekundär nyckel).
+
+> Ny applikation har ett Client ID som börjar med `vid-dc-` (nya Volvo ID). Börjar det med `dc-` är det den gamla, som slutar fungera 2027-01-31.
+
+## Installera
+
+**HACS:** Lägg till detta repo som *Custom repository* (kategori *Integration*), installera *Volvo Plus*, starta om Home Assistant.
+
+**Manuellt:** Kopiera mappen `custom_components/volvo_plus` till `config/custom_components/` och starta om.
+
+## Ställa in
+
+1. **Inställningar → Enheter och tjänster → Lägg till integration → Volvo Plus.**
+2. Första gången: Home Assistant ber om *Applikationsuppgifter*. Ange Client ID och Client secret från Volvo.
+3. Logga in hos Volvo (bocka i *Kom ihåg mig* om den finns), ange **VCC API key** och välj bil.
+4. Justera pollning under **Konfigurera** på integrationen vid behov.
+
+Volvos behörighet (grant) går ut efter en tid. Då startar Home Assistant en ny inloggning automatiskt (notis under *Enheter och tjänster*) och datan uppdateras inte förrän du loggat in igen.
+
+## Standardintervall och anrop per dygn
+
+| Grupp | Innehåll | Standard | Anrop/omgång |
+|---|---|---|---|
+| Snabb | Dörrar, lås, fönster | 1 min | 2 |
+| Medel | Motorstatus, statistik, batteri/energi, bränsle | 2 min | upp till 4 |
+| Långsam | Bromsar, motorvarningar, vägmätare, position | 15 min | 4 |
+| Mycket långsam | Diagnostik, däck, varningar, tillgänglighet | 30 min | 4 |
+
+Det ger som mest ca **6 300 anrop/dygn** (gränsen är 10 000). Positionen hämtas dessutom direkt när bilen låses eller motorn stängs av.
+
+## Tjänster
+
+```yaml
+# Skicka valfritt kommando (måste stödjas av bilen)
+action: volvo_plus.execute_command
+data:
+  entry: <config entry>
+  command: climatization-start
+
+# Läs allt från bilen nu (~12 anrop)
+action: volvo_plus.refresh
+data:
+  entry: <config entry>
+```
+
+Knappar finns för klimatisering, motorstart/-stopp (körs 15 min), blinka, tuta, tuta+blinka och lås med reducerat larm, men bara för kommandon din bil faktiskt stödjer.
+
+> **Varning:** *Tuta/blinka* har tidigare orsakat urladdat 12 V-batteri hos vissa. Använd sparsamt.
+
+## English summary
+
+Volvo Plus is a custom integration (not an add-on) for Volvo cars, modelled on Home Assistant's official Volvo integration but with configurable polling and a daily request budget, adaptive polling while driving/charging, stale-value grace and 429 back-off, an API request counter, vehicle images, aggregate "any door/window open" sensors, a generic `execute_command` service, Volvo ID (new + legacy) support and Swedish/English translations. Setup: create and publish an API application on the Volvo developer portal with all scopes and the redirect URI `https://my.home-assistant.io/redirect/oauth`, add the client ID/secret under Application credentials, then add the integration and enter the VCC API key. Not yet tested against a real Volvo account.
+
+## Utveckling
+
+```
+python -m unittest discover -s tests -v   # kräver bara aiohttp
+```
+
+Testerna täcker API-klienten (mot en låtsas-Volvo-server), anropsbudgeten och pollningslogiken. Själva Home Assistant-entiteterna och konfigurationsflödet är inte enhetstestade.
+
+Inspirerad av Home Assistants officiella Volvo-integration (Apache-2.0).

@@ -1,0 +1,88 @@
+execute_command:
+  fields:
+    entry:
+      required: false
+      selector:
+        config_entry:
+          integration: volvo_plus
+    command:
+      required: true
+      example: climatization-start
+      selector:
+        text:
+    data:
+      required: false
+      example: '{"runtimeMinutes": 10}'
+      selector:
+        object:
+
+refresh:
+  fields:
+    entry:
+      required: false
+      selector:
+        config_entry:
+          integration: volvo_plus
+
+schedule_action:
+  fields:
+    entry:
+      required: false
+      selector:
+        config_entry:
+          integration: volvo_plus
+    action:
+      required: true
+      example: climatization-start
+      selector:
+        select:
+          options:
+            - climatization-start
+            - climatization-stop
+            - engine-start
+            - engine-stop
+            - lock
+    in_minutes:
+      required: false
+      example: 20
+      selector:
+        number:
+          min: 1
+          max: 10080
+          unit_of_measurement: min
+    at:
+      required: false
+      example: "06:45"
+      selector:
+        text:
+    repeat:
+      required: false
+      default: none
+      selector:
+        select:
+          options:
+            - none
+            - daily
+            - weekdays
+            - weekends
+    lead_minutes:
+      required: false
+      default: 0
+      example: 20
+      selector:
+        number:
+          min: 0
+          max: 360
+          unit_of_measurement: min
+
+cancel_schedule:
+  fields:
+    entry:
+      required: false
+      selector:
+        config_entry:
+          integration: volvo_plus
+    job_id:
+      required: false
+      selector:
+        text:

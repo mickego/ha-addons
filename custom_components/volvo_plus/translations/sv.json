@@ -1,0 +1,535 @@
+{
+  "config": {
+    "step": {
+      "pick_implementation": {
+        "title": "Välj autentiseringsmetod",
+        "data": {
+          "implementation": "Applikationsuppgifter"
+        },
+        "data_description": {
+          "implementation": "Välj vilken Volvo API-applikation du vill logga in med."
+        }
+      },
+      "api_key": {
+        "description": "Hämta **VCC API-nyckeln** från [Volvos utvecklarportal]({volvo_dev_portal}). Det är primär- eller sekundärnyckeln i samma API-applikation som du skapade uppgifterna från.",
+        "data": {
+          "api_key": "VCC API-nyckel"
+        },
+        "data_description": {
+          "api_key": "Primär- eller sekundärnyckeln i din Volvo API-applikation"
+        }
+      },
+      "vin": {
+        "description": "Välj en bil",
+        "data": {
+          "vin": "VIN"
+        },
+        "data_description": {
+          "vin": "Bilen som ska läggas till"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Autentisera igen",
+        "description": "Volvo Plus behöver att du loggar in hos Volvo igen för {name}. Volvos behörigheter går ut efter en tid. Bocka i **Kom ihåg mig** om alternativet finns när du loggar in."
+      }
+    },
+    "error": {
+      "cannot_load_vehicles": "Kunde inte hämta bilar. Kontrollera VCC API-nyckeln och att alla scopes är aktiverade i API-applikationen.",
+      "no_vehicles": "Inga bilar hittades på kontot."
+    },
+    "abort": {
+      "already_configured": "Bilen är redan konfigurerad",
+      "missing_configuration": "Inga Volvo-applikationsuppgifter hittades. Lägg till dem först under Applikationsuppgifter och försök igen.",
+      "authorize_url_timeout": "Tidsgräns vid skapande av auktoriserings-URL.",
+      "authorize_url_fail": "Kunde inte skapa auktoriserings-URL.",
+      "no_url_available": "Ingen URL tillgänglig. Mer information om felet finns i [hjälpavsnittet]({docs_url}).",
+      "oauth_error": "Ogiltig tokendata mottogs.",
+      "oauth_failed": "Fel vid hämtning av åtkomsttoken.",
+      "oauth_timeout": "Tidsgräns vid hämtning av OAuth-token.",
+      "oauth_unauthorized": "OAuth-auktoriseringsfel vid hämtning av åtkomsttoken.",
+      "user_rejected_authorize": "Kontokopplingen avvisades: {error}",
+      "reauth_successful": "Ny autentisering lyckades",
+      "reconfigure_successful": "Omkonfigurering lyckades",
+      "unique_id_mismatch": "Kontot tillhör en annan bil än den som autentiseras på nytt."
+    },
+    "create_entry": {
+      "default": "Autentiseringen lyckades"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Uppdatering",
+        "description": "Hur ofta varje datagrupp hämtas, i minuter. Volvo tillåter {limit} anrop per dygn och API-applikation. De här inställningarna använder upp till ca **{estimate}** (gräns för inställningarna: {budget}).",
+        "data": {
+          "fast_interval": "Dörrar, lås och fönster",
+          "medium_interval": "Motor, statistik, batteri och bränsle",
+          "slow_interval": "Bromsar, motorvarningar, vägmätare och position",
+          "very_slow_interval": "Diagnostik, däck, varningar och tillgänglighet",
+          "adaptive_polling": "Uppdatera oftare under körning eller laddning",
+          "active_interval": "Intervall under körning eller laddning",
+          "service_warn_days": "Varna när service är närmare än (dagar)",
+          "service_warn_km": "Varna när service är närmare än (km)",
+          "open_alert_minutes": "Varna när bilen lämnats olåst eller öppen i (min, 0 = av)",
+          "notify_targets": "Notistjänster (t.ex. notify.mobile_app_telefon, kommaseparerade)"
+        },
+        "data_description": {
+          "active_interval": "Används för motor, statistik, batteri och bränsle när adaptiv uppdatering är på."
+        }
+      }
+    },
+    "error": {
+      "budget_exceeded": "De här intervallen skulle använda för många av Volvos dagliga anrop. Höj ett eller flera intervall."
+    }
+  },
+  "application_credentials": {
+    "description": "Skapa en API-applikation i [Volvos utvecklarportal]({oauth_creds_url}), publicera den och bocka i **alla** scopes. Lägg till `{redirect_url}` som redirect-URI. Ange sedan klient-ID och klienthemlighet här. Se [Volvos guide]({more_info_url})."
+  },
+  "entity": {
+    "sensor": {
+      "availability": {
+        "name": "Tillgänglighet",
+        "state": {
+          "available": "Tillgänglig",
+          "car_in_use": "Bilen används",
+          "no_internet": "Ingen internetanslutning",
+          "ota_installation_in_progress": "Programuppdatering pågår",
+          "power_saving_mode": "Strömsparläge"
+        }
+      },
+      "average_energy_consumption": {
+        "name": "Genomsnittlig energiförbrukning"
+      },
+      "average_energy_consumption_automatic": {
+        "name": "Genomsnittlig energiförbrukning (automatisk trippmätare)"
+      },
+      "average_energy_consumption_charge": {
+        "name": "Genomsnittlig energiförbrukning sedan laddning"
+      },
+      "average_fuel_consumption": {
+        "name": "Genomsnittlig bränsleförbrukning"
+      },
+      "average_fuel_consumption_automatic": {
+        "name": "Genomsnittlig bränsleförbrukning (automatisk trippmätare)"
+      },
+      "average_speed": {
+        "name": "Medelhastighet"
+      },
+      "average_speed_automatic": {
+        "name": "Medelhastighet (automatisk trippmätare)"
+      },
+      "battery_capacity": {
+        "name": "Batterikapacitet"
+      },
+      "battery_charge_level": {
+        "name": "Batteri"
+      },
+      "charger_connection_status": {
+        "name": "Laddanslutning",
+        "state": {
+          "connected": "Ansluten",
+          "disconnected": "Frånkopplad",
+          "fault": "Fel"
+        }
+      },
+      "charging_current_limit": {
+        "name": "Laddströmgräns"
+      },
+      "charging_power": {
+        "name": "Laddeffekt"
+      },
+      "charging_power_status": {
+        "name": "Laddeffektstatus",
+        "state": {
+          "fault": "Fel",
+          "initialization": "Initierar",
+          "power_available_but_not_activated": "Ström tillgänglig, ej aktiverad",
+          "providing_power": "Levererar ström",
+          "no_power_available": "Ingen ström tillgänglig"
+        }
+      },
+      "charging_status": {
+        "name": "Laddstatus",
+        "state": {
+          "charging": "Laddar",
+          "discharging": "Urladdning",
+          "done": "Klar",
+          "error": "Fel",
+          "idle": "Inaktiv",
+          "scheduled": "Schemalagd"
+        }
+      },
+      "charging_type": {
+        "name": "Laddtyp",
+        "state": {
+          "ac": "AC",
+          "dc": "DC",
+          "none": "Ingen"
+        }
+      },
+      "direction": {
+        "name": "Riktning"
+      },
+      "distance_to_empty_battery": {
+        "name": "Räckvidd (batteri)"
+      },
+      "distance_to_empty_tank": {
+        "name": "Räckvidd (bränsle)"
+      },
+      "distance_to_service": {
+        "name": "Avstånd till service"
+      },
+      "engine_time_to_service": {
+        "name": "Motortimmar till service"
+      },
+      "electric_range": {
+        "name": "Elräckvidd (energi-API)"
+      },
+      "estimated_charging_time": {
+        "name": "Beräknad laddtid"
+      },
+      "fuel_amount": {
+        "name": "Bränslemängd"
+      },
+      "odometer": {
+        "name": "Vägmätare"
+      },
+      "service_warning": {
+        "name": "Servicestatus",
+        "state": {
+          "distance_driven_almost_time_for_service": "Service snart (körsträcka)",
+          "distance_driven_overdue_for_service": "Service försenad (körsträcka)",
+          "distance_driven_time_for_service": "Dags för service (körsträcka)",
+          "engine_hours_almost_time_for_service": "Service snart (motortimmar)",
+          "engine_hours_overdue_for_service": "Service försenad (motortimmar)",
+          "engine_hours_time_for_service": "Dags för service (motortimmar)",
+          "no_warning": "Ingen varning",
+          "regular_maintenance_almost_time_for_service": "Service snart (ordinarie)",
+          "regular_maintenance_overdue_for_service": "Service försenad (ordinarie)",
+          "regular_maintenance_time_for_service": "Dags för service (ordinarie)",
+          "unknown_warning": "Okänd varning"
+        }
+      },
+      "target_battery_charge_level": {
+        "name": "Laddningsmål"
+      },
+      "time_to_service": {
+        "name": "Tid till service"
+      },
+      "trip_meter_automatic": {
+        "name": "Trippmätare (automatisk)"
+      },
+      "trip_meter_manual": {
+        "name": "Trippmätare (manuell)"
+      },
+      "api_requests": {
+        "name": "API-anrop idag"
+      },
+      "next_scheduled_action": {
+        "name": "Nästa schemalagda åtgärd"
+      }
+    },
+    "binary_sensor": {
+      "brake_fluid_level_warning": {
+        "name": "Varning bromsvätskenivå"
+      },
+      "coolant_level_warning": {
+        "name": "Varning kylvätskenivå"
+      },
+      "oil_level_warning": {
+        "name": "Varning oljenivå"
+      },
+      "washer_fluid_level_warning": {
+        "name": "Varning spolarvätskenivå"
+      },
+      "engine_status": {
+        "name": "Motor igång"
+      },
+      "hood": {
+        "name": "Motorhuv"
+      },
+      "tailgate": {
+        "name": "Bakluca"
+      },
+      "tank_lid": {
+        "name": "Tanklock"
+      },
+      "sunroof": {
+        "name": "Soltak"
+      },
+      "charger_connected": {
+        "name": "Laddare ansluten"
+      },
+      "charging_active": {
+        "name": "Laddar"
+      },
+      "service_due_soon": {
+        "name": "Service snart"
+      },
+      "any_door_open": {
+        "name": "Någon dörr öppen"
+      },
+      "any_window_open": {
+        "name": "Något fönster öppet"
+      },
+      "any_tire_problem": {
+        "name": "Däcktrycksproblem"
+      },
+      "hazard_lights_warning": {
+        "name": "Varning varningsblinkers"
+      },
+      "registration_plate_light_warning": {
+        "name": "Varning nummerskyltsbelysning"
+      },
+      "reverse_lights_warning": {
+        "name": "Varning backljus"
+      },
+      "side_mark_lights_warning": {
+        "name": "Varning sidomarkeringsljus"
+      },
+      "fog_light_front_warning": {
+        "name": "Varning främre dimljus"
+      },
+      "fog_light_rear_warning": {
+        "name": "Varning bakre dimljus"
+      },
+      "brake_light_left_warning": {
+        "name": "Varning bromsljus vänster"
+      },
+      "brake_light_right_warning": {
+        "name": "Varning bromsljus höger"
+      },
+      "brake_light_center_warning": {
+        "name": "Varning bromsljus mitten"
+      },
+      "daytime_running_light_left_warning": {
+        "name": "Varning varselljus vänster"
+      },
+      "high_beam_left_warning": {
+        "name": "Varning helljus vänster"
+      },
+      "low_beam_left_warning": {
+        "name": "Varning halvljus vänster"
+      },
+      "daytime_running_light_right_warning": {
+        "name": "Varning varselljus höger"
+      },
+      "high_beam_right_warning": {
+        "name": "Varning helljus höger"
+      },
+      "low_beam_right_warning": {
+        "name": "Varning halvljus höger"
+      },
+      "position_light_front_left_warning": {
+        "name": "Varning positionsljus fram vänster"
+      },
+      "turn_indication_front_left_warning": {
+        "name": "Varning blinkers fram vänster"
+      },
+      "door_front_left": {
+        "name": "Dörr fram vänster"
+      },
+      "window_front_left": {
+        "name": "Fönster fram vänster"
+      },
+      "tire_front_left": {
+        "name": "Däcktryck fram vänster"
+      },
+      "position_light_front_right_warning": {
+        "name": "Varning positionsljus fram höger"
+      },
+      "turn_indication_front_right_warning": {
+        "name": "Varning blinkers fram höger"
+      },
+      "door_front_right": {
+        "name": "Dörr fram höger"
+      },
+      "window_front_right": {
+        "name": "Fönster fram höger"
+      },
+      "tire_front_right": {
+        "name": "Däcktryck fram höger"
+      },
+      "position_light_rear_left_warning": {
+        "name": "Varning positionsljus bak vänster"
+      },
+      "turn_indication_rear_left_warning": {
+        "name": "Varning blinkers bak vänster"
+      },
+      "door_rear_left": {
+        "name": "Dörr bak vänster"
+      },
+      "window_rear_left": {
+        "name": "Fönster bak vänster"
+      },
+      "tire_rear_left": {
+        "name": "Däcktryck bak vänster"
+      },
+      "position_light_rear_right_warning": {
+        "name": "Varning positionsljus bak höger"
+      },
+      "turn_indication_rear_right_warning": {
+        "name": "Varning blinkers bak höger"
+      },
+      "door_rear_right": {
+        "name": "Dörr bak höger"
+      },
+      "window_rear_right": {
+        "name": "Fönster bak höger"
+      },
+      "tire_rear_right": {
+        "name": "Däcktryck bak höger"
+      }
+    },
+    "button": {
+      "climatization_start": {
+        "name": "Starta klimatisering"
+      },
+      "climatization_stop": {
+        "name": "Stoppa klimatisering"
+      },
+      "engine_start": {
+        "name": "Starta motor"
+      },
+      "engine_stop": {
+        "name": "Stoppa motor"
+      },
+      "flash": {
+        "name": "Blinka med ljus"
+      },
+      "honk": {
+        "name": "Tuta"
+      },
+      "honk_flash": {
+        "name": "Tuta och blinka"
+      },
+      "lock_reduced_guard": {
+        "name": "Lås (reducerat larm)"
+      },
+      "refresh": {
+        "name": "Uppdatera data"
+      }
+    },
+    "lock": {
+      "lock": {
+        "name": "Lås"
+      }
+    },
+    "device_tracker": {
+      "location": {
+        "name": "Plats"
+      }
+    },
+    "image": {
+      "exterior_image": {
+        "name": "Exteriör"
+      },
+      "interior_image": {
+        "name": "Interiör"
+      }
+    }
+  },
+  "exceptions": {
+    "command_failure": {
+      "message": "Kommandot {command} misslyckades. Status: {status}. Meddelande: {message}"
+    },
+    "invalid_command": {
+      "message": "Ogiltigt kommando: {command}"
+    },
+    "invalid_schedule": {
+      "message": "Ogiltigt schema: {message}"
+    },
+    "entry_required": {
+      "message": "Flera Volvo-bilar finns inlagda. Välj bil med entry eller device_id."
+    },
+    "no_vehicle": {
+      "message": "Kunde inte hämta bilens uppgifter."
+    },
+    "unauthorized": {
+      "message": "Autentiseringen misslyckades. {message}"
+    },
+    "update_failed": {
+      "message": "Kunde inte uppdatera data."
+    }
+  },
+  "issues": {
+    "volvoid_migration": {
+      "title": "Volvo ID-migrering krävs för {name}",
+      "description": "Volvo byter till ett nytt Volvo ID-system, och Volvo API-applikationen som {name} använder slutar fungera efter {deadline}.\n\n1. Skapa en **ny** API-applikation i Volvos utvecklarportal och bocka i alla scopes. Dess klient-ID börjar med `vid-dc-`.\n2. Gå till **Inställningar > Enheter och tjänster > Applikationsuppgifter** i Home Assistant och lägg till nya klient-ID och hemlighet för Volvo Plus.\n3. Lägg till Volvo Plus igen, välj de nya uppgifterna, logga in och ange den nya VCC API-nyckeln.\n4. Ta bort den gamla Volvo Plus-posten och de gamla uppgifterna."
+    }
+  },
+  "services": {
+    "execute_command": {
+      "name": "Skicka kommando",
+      "description": "Skickar ett kommando till bilen, till exempel `climatization-start`, `lock` eller `honk-flash`. Kommandot måste stödjas av bilen. Returnerar resultatet.",
+      "fields": {
+        "entry": {
+          "name": "Bil",
+          "description": "Bilens Volvo Plus-post."
+        },
+        "command": {
+          "name": "Kommando",
+          "description": "Kommandonamnet som i Volvos API, gemener med bindestreck."
+        },
+        "data": {
+          "name": "Data",
+          "description": "Valfri kommandokropp, till exempel körtid för motorstart."
+        }
+      }
+    },
+    "schedule_action": {
+      "name": "Schemalägg åtgärd",
+      "description": "Kör värmare, motorstart/-stopp eller lås vid ett klockslag eller efter en nedräkning. Sparas på servern så det fungerar med dashboarden stängd. Skickar eventet volvo_plus_schedule_fired när det är klart.",
+      "fields": {
+        "entry": {
+          "name": "Bil",
+          "description": "Bilens Volvo Plus-post. Behövs inte om du har en bil."
+        },
+        "action": {
+          "name": "Åtgärd",
+          "description": "Vad som ska göras: climatization-start, climatization-stop, engine-start, engine-stop eller lock."
+        },
+        "in_minutes": {
+          "name": "Nedräkning (minuter)",
+          "description": "Kör efter så här många minuter. Använd detta eller Tid."
+        },
+        "at": {
+          "name": "Tid",
+          "description": "Klockslag som 06:45 (nästa gång) eller fullt datum och tid som 2026-12-02 06:45."
+        },
+        "repeat": {
+          "name": "Upprepa",
+          "description": "none, daily, weekdays eller weekends. Bara med klockslag."
+        },
+        "lead_minutes": {
+          "name": "Förstart (minuter)",
+          "description": "Med klockslag: tolka tiden som när bilen ska vara klar och starta så här många minuter tidigare."
+        }
+      }
+    },
+    "cancel_schedule": {
+      "name": "Avbryt schemalagd åtgärd",
+      "description": "Avbryter en schemalagd åtgärd, eller alla om inget id anges.",
+      "fields": {
+        "entry": {
+          "name": "Bil",
+          "description": "Bilens Volvo Plus-post. Behövs inte om du har en bil."
+        },
+        "job_id": {
+          "name": "Jobb-ID",
+          "description": "Id för den schemalagda åtgärden. Lämna tomt för att avbryta alla."
+        }
+      }
+    },
+    "refresh": {
+      "name": "Uppdatera nu",
+      "description": "Läser all data från bilen direkt. Använder ungefär ett dussin API-anrop.",
+      "fields": {
+        "entry": {
+          "name": "Bil",
+          "description": "Bilens Volvo Plus-post."
+        }
+      }
+    }
+  }
+}
