@@ -24,7 +24,7 @@ const T = {
     warnLimit: "Varnar vid", serviceSoon: "Service snart", serviceFine: "Ingen service nära",
     openMap: "Öppna karta", heading: "Riktning", reported: "Rapporterad av bilen", requests: "API-anrop idag",
     chooseCar: "Bil", unavailable: "Ej tillgänglig", doors: "Dörrar & fönster", allClosed: "Allt stängt",
-    chargingTarget: "Mål", toGo: "kvar till mål", readyAt: "Klar kl", readyBy: "Klar kl", autoLead: "Auto (utetemp.)", wontStart: "startas inte",  outdoor: "Ute", noTemp: "Ingen utetemperatur vald", startBefore: "Starta", minBefore: "min före", history: "Historik", noHistory: "Ingen historik att visa än", hMin: "Lägst", hMax: "Högst", hNow: "Nu", leadLbl: "före", noWarn: "Inga varningar", warnCount: "varning(ar)",
+    chargingTarget: "Mål", toGo: "kvar till mål", readyAt: "Klar kl", readyBy: "Klar kl", autoLead: "Auto (utetemp.)", wontStart: "startas inte", startsAt: "Startar ca",  outdoor: "Ute", noTemp: "Ingen utetemperatur vald", startBefore: "Starta", minBefore: "min före", history: "Historik", noHistory: "Ingen historik att visa än", hMin: "Lägst", hMax: "Högst", hNow: "Nu", leadLbl: "före", noWarn: "Inga varningar", warnCount: "varning(ar)",
   },
   en: {
     title: "Volvo", refresh: "Refresh", locked: "Locked", unlocked: "Unlocked", charging: "Charging",
@@ -47,7 +47,7 @@ const T = {
     warnLimit: "Warns at", serviceSoon: "Service soon", serviceFine: "No service near",
     openMap: "Open map", heading: "Heading", reported: "Reported by car", requests: "API requests today",
     chooseCar: "Car", unavailable: "Unavailable", doors: "Doors & windows", allClosed: "All closed",
-    chargingTarget: "Target", toGo: "to target", readyAt: "Ready at", readyBy: "Ready by", autoLead: "Auto (outdoor temp.)", wontStart: "will not start",  outdoor: "Outdoor", noTemp: "No outdoor temperature set", startBefore: "Start", minBefore: "min earlier", history: "History", noHistory: "No history to show yet", hMin: "Min", hMax: "Max", hNow: "Now", leadLbl: "earlier", noWarn: "No warnings", warnCount: "warning(s)",
+    chargingTarget: "Target", toGo: "to target", readyAt: "Ready at", readyBy: "Ready by", autoLead: "Auto (outdoor temp.)", wontStart: "will not start", startsAt: "Starts about",  outdoor: "Outdoor", noTemp: "No outdoor temperature set", startBefore: "Start", minBefore: "min earlier", history: "History", noHistory: "No history to show yet", hMin: "Min", hMax: "Max", hNow: "Now", leadLbl: "earlier", noWarn: "No warnings", warnCount: "warning(s)",
   },
 };
 
@@ -846,17 +846,42 @@ class VolvoPlusBase extends HTMLElement {
       "engine-start": [t.engOn, "mdi:engine"], "engine-stop": [t.engOff, "mdi:engine-off"], lock: [t.lock, "mdi:car-door-lock"] };
     const rep = { none: "", daily: t.daily, weekdays: t.weekdays, weekends: t.weekends };
     if (!jobs.length) { this._refs.jobs.replaceChildren(el("div", { class: "empty" }, t.none)); return; }
+    const hm = (d) => new Date(d).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     this._refs.jobs.replaceChildren(...jobs.map((j) => {
       const [name, ic] = names[j.action] || [j.action, "mdi:clock"];
+      const group = j.action.startsWith("engine") ? "engine" : "climatization";
       const cd = el("div", { class: "cd", "data-run": j.run_at }, "");
-      return el("div", { class: "job" }, icon(ic),
-        el("div", { class: "meta" }, el("b", {}, name), el("span", {}, `${j.lead > 0 || j.auto ? `${t.readyAt} ${new Date(j.ready_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} (${j.auto ? "auto" : `${j.lead} ${t.minBefore}`}) · ` : ""}${new Date(j.run_at).toLocaleString()}${rep[j.repeat] ? " · " + rep[j.repeat] : ""}`)), cd,
+      const meta = el("div", { class: "meta" }, el("b", {}, name));
+      if (j.auto) {
+        cd.dataset.auto = "1"; cd.dataset.ready = j.ready_at; cd.dataset.group = group;
+        meta.append(el("span", {}, `${t.readyAt} ${hm(j.ready_at)} · ${new Date(j.ready_at).toLocaleDateString()}${rep[j.repeat] ? " · " + rep[j.repeat] : ""} · auto`),
+          el("span", { class: "ainfo", style: "display:block;color:#c9d6ee" }));
+      } else {
+        meta.append(el("span", {}, `${j.lead > 0 ? `${t.readyAt} ${hm(j.ready_at)} (${j.lead} ${t.minBefore}) · ` : ""}${new Date(j.run_at).toLocaleString()}${rep[j.repeat] ? " · " + rep[j.repeat] : ""}`));
+      }
+      return el("div", { class: "job" }, icon(ic), meta, cd,
         el("button", { class: "ghost", onclick: async () => { try { await this._hass.callService(DOMAIN, "cancel_schedule", { device_id: this._device, job_id: j.id }); } catch (e) { this._toast(e.message, "err"); } } }, t.cancelJob));
     }));
     this._tickCountdown();
   }
 
+  _autoEstimate(group, readyIso) {
+    const at = this.st("next_scheduled_action")?.attributes || {}, c = this._outTemp(at.outdoor_entity);
+    const m = autoLead(c, at[`lead_table_${group}`]), lim = at[`max_temp_${group}`];
+    return { c, m, lim, skip: c != null && lim != null && c > lim, start: new Date(new Date(readyIso).getTime() - m * 60000) };
+  }
+
   _tickCountdown() {
+    if (!this._hass || !this._byDev) return;
+    const t = this.t;
+    this.shadowRoot?.querySelectorAll?.(".cd[data-auto]").forEach((n) => {
+      const e = this._autoEstimate(n.dataset.group, n.dataset.ready), info = n.parentElement.querySelector(".ainfo");
+      n.dataset.run = e.start.toISOString();
+      n.style.opacity = e.skip ? 0.35 : 1;
+      const temp = e.c == null ? `${t.noTemp}` : `${t.outdoor} ${e.c.toFixed(0)} °C`;
+      if (info) info.textContent = e.skip ? `${temp} > ${e.lim} °C → ${t.wontStart}`
+        : `${t.startsAt} ${e.start.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} (${temp} → ${e.m} ${t.minutes})`;
+    });
     this.shadowRoot?.querySelectorAll?.(".cd[data-run]").forEach((n) => {
       let s = Math.round((new Date(n.dataset.run) - Date.now()) / 1000);
       if (s < 0) s = 0;
