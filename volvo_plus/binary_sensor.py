@@ -23,6 +23,7 @@ from .const import (
     DEFAULT_SERVICE_WARN_KM,
     EVENT_SERVICE_SOON,
 )
+from .notifier import async_notify
 from .sensor import _time_to_service_days
 from .coordinator import VolvoConfigEntry
 from .entity import VolvoEntity, VolvoEntityDescription
@@ -333,4 +334,12 @@ class VolvoServiceSoonSensor(VolvoBinarySensor):
         self.hass.bus.async_fire(
             EVENT_SERVICE_SOON,
             {"vin": vehicle.vin, "days_left": days, "km_left": km, "reasons": reasons},
+        )
+        self.hass.async_create_task(
+            async_notify(
+                self.hass,
+                self.entry,
+                f"Volvo {vehicle.model}",
+                (f"Dags att boka service snart. Kvar: {left}." if sv else f"Service is coming up. Remaining: {left}."),
+            )
         )

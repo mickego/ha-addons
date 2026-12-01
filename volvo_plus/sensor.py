@@ -30,7 +30,13 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .api import DAILY_REQUEST_LIMIT, ApiLocation, ApiValue
-from .const import API_NONE_VALUE, DATA_BATTERY_CAPACITY
+from .const import (
+    API_NONE_VALUE,
+    CONF_MAX_TEMP_ENGINE,
+    CONF_MAX_TEMP_HEAT,
+    CONF_OUTDOOR,
+    DATA_BATTERY_CAPACITY,
+)
 from .coordinator import VolvoBaseCoordinator, VolvoConfigEntry
 from .scheduler import signal as schedule_signal
 from .entity import (
@@ -456,4 +462,11 @@ class VolvoNextScheduleSensor(VolvoBaseEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return all jobs."""
-        return {"jobs": [j.as_dict() for j in self.entry.runtime_data.scheduler.jobs]}
+        return {
+            "jobs": [j.as_dict() for j in self.entry.runtime_data.scheduler.jobs],
+            "outdoor_entity": self.entry.options.get(CONF_OUTDOOR) or None,
+            "lead_table_climatization": self.entry.runtime_data.scheduler.lead_table("climatization-start"),
+            "lead_table_engine": self.entry.runtime_data.scheduler.lead_table("engine-start"),
+            "max_temp_climatization": self.entry.options.get(CONF_MAX_TEMP_HEAT),
+            "max_temp_engine": self.entry.options.get(CONF_MAX_TEMP_ENGINE),
+        }

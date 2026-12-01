@@ -41,6 +41,7 @@ from .coordinator import (
     VolvoSlowCoordinator,
     VolvoVerySlowCoordinator,
 )
+from .alerts import VolvoSecurityWatcher
 from .panel import async_register_panel, async_unregister_panel
 from .scheduler import VolvoScheduler
 from .services import async_setup_services
@@ -131,7 +132,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: VolvoConfigEntry) -> boo
     await scheduler.async_load()
     entry.async_on_unload(scheduler.async_unload)
 
+    watcher = VolvoSecurityWatcher(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    watcher.async_start()
+    entry.async_on_unload(watcher.async_stop)
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
 
     await async_register_panel(hass)

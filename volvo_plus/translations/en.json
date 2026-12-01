@@ -69,7 +69,14 @@
           "adaptive_polling": "Poll faster while driving or charging",
           "active_interval": "Interval while driving or charging",
           "service_warn_days": "Warn when service is closer than (days)",
-          "service_warn_km": "Warn when service is closer than (km)"
+          "service_warn_km": "Warn when service is closer than (km)",
+          "open_alert_minutes": "Warn when the car is left unlocked or open for (min, 0 = off)",
+          "notify_targets": "Notify services (e.g. notify.mobile_app_phone, comma separated)",
+          "outdoor_temp_entity": "Outdoor temperature (sensor or weather) for automatic pre-start",
+          "max_temp_climatization": "Auto heater: do not start if it is warmer than (°C, empty = always)",
+          "max_temp_engine": "Auto car start: do not start if it is warmer than (°C, empty = always)",
+          "lead_table_climatization": "Auto heater: lead time per temperature (°C:minutes, e.g. -10:40, 0:25, 10:15)",
+          "lead_table_engine": "Auto car start: lead time per temperature (°C:minutes, e.g. -10:40, 0:25, 10:15)"
         },
         "data_description": {
           "active_interval": "Used for engine, statistics, battery and fuel when adaptive polling is on."
@@ -77,7 +84,8 @@
       }
     },
     "error": {
-      "budget_exceeded": "These intervals would use too many of Volvo's daily requests. Increase one or more intervals."
+      "budget_exceeded": "These intervals would use too many of Volvo's daily requests. Increase one or more intervals.",
+      "invalid_lead_table": "Invalid lead-time table. Use temperature:minutes pairs separated by commas, e.g. -10:40, 0:25, 10:15 (1-120 minutes)."
     }
   },
   "application_credentials": {
@@ -498,6 +506,14 @@
         "repeat": {
           "name": "Repeat",
           "description": "none, daily, weekdays or weekends. Only with a clock time."
+        },
+        "lead_minutes": {
+          "name": "Ready-by lead time (minutes)",
+          "description": "With a clock time: treat it as the time the car should be ready and start this many minutes earlier."
+        },
+        "auto_lead": {
+          "name": "Automatic lead time",
+          "description": "With a clock time: decide the lead time from the outdoor temperature (set in the options) just before it is due. Falls back to 25 min if unknown."
         }
       }
     },

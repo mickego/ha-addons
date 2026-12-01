@@ -40,6 +40,8 @@ SCHEDULE_SCHEMA = vol.Schema(
         vol.Optional("in_minutes"): vol.Coerce(float),
         vol.Optional("at"): str,
         vol.Optional("repeat", default="none"): vol.In(REPEATS),
+        vol.Optional("lead_minutes", default=0): vol.Coerce(float),
+        vol.Optional("auto_lead", default=False): bool,
     }
 )
 CANCEL_SCHEMA = vol.Schema({**_TARGET, vol.Optional("job_id"): str})
@@ -141,6 +143,8 @@ async def _schedule(call: ServiceCall) -> dict[str, Any]:
             in_minutes=call.data.get("in_minutes"),
             at=call.data.get("at"),
             repeat=call.data.get("repeat", "none"),
+            lead_minutes=call.data.get("lead_minutes", 0),
+            auto_lead=call.data.get("auto_lead", False),
         )
     except ScheduleError as ex:
         raise ServiceValidationError(

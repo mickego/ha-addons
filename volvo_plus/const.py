@@ -34,13 +34,22 @@ CONF_ADAPTIVE = "adaptive_polling"
 CONF_ACTIVE_INTERVAL = "active_interval"
 CONF_SERVICE_WARN_DAYS = "service_warn_days"
 CONF_SERVICE_WARN_KM = "service_warn_km"
+CONF_NOTIFY = "notify_targets"
+CONF_OUTDOOR = "outdoor_temp_entity"
+CONF_MAX_TEMP_HEAT = "max_temp_climatization"
+CONF_LEAD_TABLE_HEAT = "lead_table_climatization"
+CONF_LEAD_TABLE_ENGINE = "lead_table_engine"
+CONF_MAX_TEMP_ENGINE = "max_temp_engine"
+CONF_OPEN_ALERT_MIN = "open_alert_minutes"
 DEFAULT_SERVICE_WARN_DAYS = 30
 DEFAULT_SERVICE_WARN_KM = 1500
 EVENT_SERVICE_SOON = "volvo_plus_service_soon"
+EVENT_UNSECURED = "volvo_plus_left_unsecured"
+DEFAULT_OPEN_ALERT_MIN = 20
 
 PANEL_URL_PATH = "volvo-plus"
 PANEL_STATIC_URL = "/volvo_plus_static"
-PANEL_VERSION = "0.2.2"
+PANEL_VERSION = "0.7.0"
 
 # minutes
 DEFAULT_FAST_INTERVAL = 1  # doors, lock, windows

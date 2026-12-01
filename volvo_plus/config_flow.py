@@ -24,6 +24,8 @@ from homeassistant.helpers import aiohttp_client
 from homeassistant.helpers.config_entry_oauth2_flow import AbstractOAuth2FlowHandler
 from homeassistant.helpers.selector import (
     BooleanSelector,
+    EntitySelector,
+    EntitySelectorConfig,
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
@@ -36,6 +38,7 @@ from homeassistant.helpers.selector import (
 )
 
 from .api import DAILY_REQUEST_LIMIT, Vehicle, VolvoApi, VolvoApiError
+from .schedule_logic import DEFAULT_LEAD_TABLE_TEXT, ScheduleError, parse_lead_table
 from .const import (
     BUDGET_LIMIT,
     CONF_ACTIVE_INTERVAL,
@@ -44,6 +47,14 @@ from .const import (
     CONF_MEDIUM_INTERVAL,
     CONF_SERVICE_WARN_DAYS,
     CONF_SERVICE_WARN_KM,
+    CONF_NOTIFY,
+    CONF_LEAD_TABLE_ENGINE,
+    CONF_LEAD_TABLE_HEAT,
+    CONF_MAX_TEMP_ENGINE,
+    CONF_MAX_TEMP_HEAT,
+    CONF_OUTDOOR,
+    CONF_OPEN_ALERT_MIN,
+    DEFAULT_OPEN_ALERT_MIN,
     CONF_SLOW_INTERVAL,
     CONF_VERY_SLOW_INTERVAL,
     CONF_VIN,
@@ -299,22 +310,39 @@ class VolvoPlusOptionsFlow(OptionsFlow):
             CONF_ADAPTIVE: True,
             CONF_SERVICE_WARN_DAYS: DEFAULT_SERVICE_WARN_DAYS,
             CONF_SERVICE_WARN_KM: DEFAULT_SERVICE_WARN_KM,
+            CONF_OPEN_ALERT_MIN: DEFAULT_OPEN_ALERT_MIN,
+            CONF_NOTIFY: "",
+            CONF_OUTDOOR: "",
+            CONF_LEAD_TABLE_HEAT: DEFAULT_LEAD_TABLE_TEXT,
+            CONF_LEAD_TABLE_ENGINE: DEFAULT_LEAD_TABLE_TEXT,
             **self.config_entry.options,
         }
 
         if user_input is not None:
             values = {
-                key: (bool(v) if key == CONF_ADAPTIVE else int(v))
+                key: (
+                    bool(v)
+                    if key == CONF_ADAPTIVE
+                    else str(v).strip()
+                    if key in (CONF_NOTIFY, CONF_OUTDOOR, CONF_LEAD_TABLE_HEAT, CONF_LEAD_TABLE_ENGINE)
+                    else int(v)
+                )
                 for key, v in user_input.items()
             }
+            for table_key in (CONF_LEAD_TABLE_HEAT, CONF_LEAD_TABLE_ENGINE):
+                try:
+                    parse_lead_table(values.get(table_key) or DEFAULT_LEAD_TABLE_TEXT)
+                except ScheduleError:
+                    errors["base"] = "invalid_lead_table"
             estimate = estimate_daily_requests(
                 values[CONF_FAST_INTERVAL],
                 values[CONF_MEDIUM_INTERVAL],
                 values[CONF_SLOW_INTERVAL],
                 values[CONF_VERY_SLOW_INTERVAL],
             )
-            if estimate > BUDGET_LIMIT:
+            if not errors and estimate > BUDGET_LIMIT:
                 errors["base"] = "budget_exceeded"
+            if errors:
                 current = {**current, **values}
             else:
                 return self.async_create_entry(data=values)
@@ -352,6 +380,21 @@ class VolvoPlusOptionsFlow(OptionsFlow):
                 )
             }
 
+        def max_temp(key: str) -> dict[Any, Any]:
+            return {
+                vol.Optional(
+                    key, description={"suggested_value": current.get(key)}
+                ): NumberSelector(
+                    NumberSelectorConfig(
+                        min=-30,
+                        max=40,
+                        step=1,
+                        mode=NumberSelectorMode.BOX,
+                        unit_of_measurement="°C",
+                    )
+                )
+            }
+
         schema = vol.Schema(
             {
                 **minutes(CONF_FAST_INTERVAL),
@@ -364,6 +407,25 @@ class VolvoPlusOptionsFlow(OptionsFlow):
                 **minutes(CONF_ACTIVE_INTERVAL),
                 **number(CONF_SERVICE_WARN_DAYS, 0, 365, "d"),
                 **number(CONF_SERVICE_WARN_KM, 0, 20000, "km"),
+                **number(CONF_OPEN_ALERT_MIN, 0, 720, "min"),
+                vol.Optional(
+                    CONF_NOTIFY,
+                    description={"suggested_value": str(current[CONF_NOTIFY])},
+                ): TextSelector(),
+                vol.Optional(
+                    CONF_OUTDOOR,
+                    description={"suggested_value": str(current[CONF_OUTDOOR]) or None},
+                ): EntitySelector(EntitySelectorConfig(domain=["sensor", "weather"])),
+                **max_temp(CONF_MAX_TEMP_HEAT),
+                **max_temp(CONF_MAX_TEMP_ENGINE),
+                vol.Optional(
+                    CONF_LEAD_TABLE_HEAT,
+                    description={"suggested_value": str(current[CONF_LEAD_TABLE_HEAT])},
+                ): TextSelector(TextSelectorConfig(multiline=True)),
+                vol.Optional(
+                    CONF_LEAD_TABLE_ENGINE,
+                    description={"suggested_value": str(current[CONF_LEAD_TABLE_ENGINE])},
+                ): TextSelector(TextSelectorConfig(multiline=True)),
             }
         )
         return self.async_show_form(

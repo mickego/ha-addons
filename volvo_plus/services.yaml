@@ -65,6 +65,20 @@ schedule_action:
             - daily
             - weekdays
             - weekends
+    lead_minutes:
+      required: false
+      default: 0
+      example: 20
+      selector:
+        number:
+          min: 0
+          max: 360
+          unit_of_measurement: min
+    auto_lead:
+      required: false
+      default: false
+      selector:
+        boolean:
 
 cancel_schedule:
   fields:
