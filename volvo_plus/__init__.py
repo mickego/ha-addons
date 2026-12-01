@@ -5,7 +5,7 @@ from datetime import timedelta
 import logging
 
 from homeassistant.const import CONF_API_KEY
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import (
     ConfigEntryAuthFailed,
     ConfigEntryError,
@@ -118,7 +118,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: VolvoConfigEntry) -> boo
         async_track_time_interval(hass, _save_counter, COUNTER_SAVE_INTERVAL)
     )
     entry.async_on_unload(_save_counter)  # type: ignore[arg-type]
-    entry.async_on_unload(lambda: [u() for u in runtime.unsub])
+
+    @callback
+    def _unsub_all() -> None:
+        for unsub in runtime.unsub:
+            unsub()
+
+    entry.async_on_unload(_unsub_all)
 
     scheduler = VolvoScheduler(hass, entry)
     runtime.scheduler = scheduler
@@ -129,7 +135,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: VolvoConfigEntry) -> boo
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
 
     await async_register_panel(hass)
-    entry.async_on_unload(lambda: async_unregister_panel(hass))
+
+    @callback
+    def _unregister_panel() -> None:
+        async_unregister_panel(hass)
+
+    entry.async_on_unload(_unregister_panel)
     return True
 
 

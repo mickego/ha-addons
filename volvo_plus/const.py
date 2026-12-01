@@ -40,7 +40,7 @@ EVENT_SERVICE_SOON = "volvo_plus_service_soon"
 
 PANEL_URL_PATH = "volvo-plus"
 PANEL_STATIC_URL = "/volvo_plus_static"
-PANEL_VERSION = "0.2.1"
+PANEL_VERSION = "0.2.2"
 
 # minutes
 DEFAULT_FAST_INTERVAL = 1  # doors, lock, windows

@@ -407,7 +407,7 @@ class VolvoRequestsSensor(CoordinatorEntity[VolvoBaseCoordinator], VolvoBaseEnti
         """Initialize."""
         CoordinatorEntity.__init__(self, entry.runtime_data.fast_coordinator)
         VolvoBaseEntity.__init__(
-            self, entry, VolvoEntityDescription(key="api_requests")
+            self, entry, VolvoSensorDescription(key="api_requests")
         )
         self._counter = entry.runtime_data.context.counter
 
@@ -435,7 +435,7 @@ class VolvoNextScheduleSensor(VolvoBaseEntity, SensorEntity):
 
     def __init__(self, entry: VolvoConfigEntry) -> None:
         """Initialize."""
-        super().__init__(entry, VolvoEntityDescription(key="next_scheduled_action"))
+        super().__init__(entry, VolvoSensorDescription(key="next_scheduled_action"))
 
     async def async_added_to_hass(self) -> None:
         """Update whenever the schedule changes."""
