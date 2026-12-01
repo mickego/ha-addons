@@ -1,0 +1,529 @@
+{
+  "config": {
+    "step": {
+      "pick_implementation": {
+        "title": "Pick authentication method",
+        "data": {
+          "implementation": "Application credentials"
+        },
+        "data_description": {
+          "implementation": "Pick the Volvo API application to sign in with."
+        }
+      },
+      "api_key": {
+        "description": "Get the **VCC API key** from the [Volvo developer portal]({volvo_dev_portal}). It is the primary or secondary key of the same API application you created the credentials from.",
+        "data": {
+          "api_key": "VCC API key"
+        },
+        "data_description": {
+          "api_key": "The primary or secondary key of your Volvo API application"
+        }
+      },
+      "vin": {
+        "description": "Select a vehicle",
+        "data": {
+          "vin": "VIN"
+        },
+        "data_description": {
+          "vin": "The vehicle to add"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate",
+        "description": "Volvo Plus needs you to sign in to Volvo again for {name}. Volvo's access grants expire after a while. When you sign in, tick **Remember me** if you see that option."
+      }
+    },
+    "error": {
+      "cannot_load_vehicles": "Unable to retrieve vehicles. Check the VCC API key and that all scopes are enabled on the API application.",
+      "no_vehicles": "No vehicles found on this account."
+    },
+    "abort": {
+      "already_configured": "This vehicle is already configured",
+      "missing_configuration": "No Volvo application credentials found. Add them first under Application credentials, then try again.",
+      "authorize_url_timeout": "Timeout generating authorize URL.",
+      "authorize_url_fail": "Failed to generate authorize URL.",
+      "no_url_available": "No URL available. For information about this error, [check the help section]({docs_url}).",
+      "oauth_error": "Received invalid token data.",
+      "oauth_failed": "Error while obtaining access token.",
+      "oauth_timeout": "Timeout resolving OAuth token.",
+      "oauth_unauthorized": "OAuth authorization error while obtaining access token.",
+      "user_rejected_authorize": "Account linking rejected: {error}",
+      "reauth_successful": "Re-authentication was successful",
+      "reconfigure_successful": "Reconfiguration was successful",
+      "unique_id_mismatch": "The account belongs to a different vehicle than the one being re-authenticated."
+    },
+    "create_entry": {
+      "default": "Successfully authenticated"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Polling",
+        "description": "How often each group of data is fetched, in minutes. Volvo allows {limit} requests per day per API application; these settings use up to about **{estimate}** (limit for these settings: {budget}).",
+        "data": {
+          "fast_interval": "Doors, lock and windows",
+          "medium_interval": "Engine, statistics, battery and fuel",
+          "slow_interval": "Brakes, engine warnings, odometer and location",
+          "very_slow_interval": "Diagnostics, tyres, warnings and availability",
+          "adaptive_polling": "Poll faster while driving or charging",
+          "active_interval": "Interval while driving or charging",
+          "service_warn_days": "Warn when service is closer than (days)",
+          "service_warn_km": "Warn when service is closer than (km)"
+        },
+        "data_description": {
+          "active_interval": "Used for engine, statistics, battery and fuel when adaptive polling is on."
+        }
+      }
+    },
+    "error": {
+      "budget_exceeded": "These intervals would use too many of Volvo's daily requests. Increase one or more intervals."
+    }
+  },
+  "application_credentials": {
+    "description": "Create an API application on the [Volvo developer portal]({oauth_creds_url}), publish it and tick **all** scopes. Add `{redirect_url}` as redirect URI. Then enter its client ID and client secret here. See the [Volvo guide]({more_info_url})."
+  },
+  "entity": {
+    "sensor": {
+      "availability": {
+        "name": "Availability",
+        "state": {
+          "available": "Available",
+          "car_in_use": "Car in use",
+          "no_internet": "No internet",
+          "ota_installation_in_progress": "Software update in progress",
+          "power_saving_mode": "Power saving mode"
+        }
+      },
+      "average_energy_consumption": {
+        "name": "Average energy consumption"
+      },
+      "average_energy_consumption_automatic": {
+        "name": "Average energy consumption (automatic trip)"
+      },
+      "average_energy_consumption_charge": {
+        "name": "Average energy consumption since charge"
+      },
+      "average_fuel_consumption": {
+        "name": "Average fuel consumption"
+      },
+      "average_fuel_consumption_automatic": {
+        "name": "Average fuel consumption (automatic trip)"
+      },
+      "average_speed": {
+        "name": "Average speed"
+      },
+      "average_speed_automatic": {
+        "name": "Average speed (automatic trip)"
+      },
+      "battery_capacity": {
+        "name": "Battery capacity"
+      },
+      "battery_charge_level": {
+        "name": "Battery"
+      },
+      "charger_connection_status": {
+        "name": "Charger connection",
+        "state": {
+          "connected": "Connected",
+          "disconnected": "Disconnected",
+          "fault": "Fault"
+        }
+      },
+      "charging_current_limit": {
+        "name": "Charging current limit"
+      },
+      "charging_power": {
+        "name": "Charging power"
+      },
+      "charging_power_status": {
+        "name": "Charging power status",
+        "state": {
+          "fault": "Fault",
+          "initialization": "Initializing",
+          "power_available_but_not_activated": "Power available, not activated",
+          "providing_power": "Providing power",
+          "no_power_available": "No power available"
+        }
+      },
+      "charging_status": {
+        "name": "Charging status",
+        "state": {
+          "charging": "Charging",
+          "discharging": "Discharging",
+          "done": "Done",
+          "error": "Error",
+          "idle": "Idle",
+          "scheduled": "Scheduled"
+        }
+      },
+      "charging_type": {
+        "name": "Charging type",
+        "state": {
+          "ac": "AC",
+          "dc": "DC",
+          "none": "None"
+        }
+      },
+      "direction": {
+        "name": "Heading"
+      },
+      "distance_to_empty_battery": {
+        "name": "Range (battery)"
+      },
+      "distance_to_empty_tank": {
+        "name": "Range (fuel)"
+      },
+      "distance_to_service": {
+        "name": "Distance to service"
+      },
+      "engine_time_to_service": {
+        "name": "Engine hours to service"
+      },
+      "electric_range": {
+        "name": "Electric range (energy API)"
+      },
+      "estimated_charging_time": {
+        "name": "Estimated charging time"
+      },
+      "fuel_amount": {
+        "name": "Fuel amount"
+      },
+      "odometer": {
+        "name": "Odometer"
+      },
+      "service_warning": {
+        "name": "Service status",
+        "state": {
+          "distance_driven_almost_time_for_service": "Service soon (distance)",
+          "distance_driven_overdue_for_service": "Service overdue (distance)",
+          "distance_driven_time_for_service": "Service due (distance)",
+          "engine_hours_almost_time_for_service": "Service soon (engine hours)",
+          "engine_hours_overdue_for_service": "Service overdue (engine hours)",
+          "engine_hours_time_for_service": "Service due (engine hours)",
+          "no_warning": "No warning",
+          "regular_maintenance_almost_time_for_service": "Service soon (regular)",
+          "regular_maintenance_overdue_for_service": "Service overdue (regular)",
+          "regular_maintenance_time_for_service": "Service due (regular)",
+          "unknown_warning": "Unknown warning"
+        }
+      },
+      "target_battery_charge_level": {
+        "name": "Charging target"
+      },
+      "time_to_service": {
+        "name": "Time to service"
+      },
+      "trip_meter_automatic": {
+        "name": "Trip meter (automatic)"
+      },
+      "trip_meter_manual": {
+        "name": "Trip meter (manual)"
+      },
+      "api_requests": {
+        "name": "API requests today"
+      },
+      "next_scheduled_action": {
+        "name": "Next scheduled action"
+      }
+    },
+    "binary_sensor": {
+      "brake_fluid_level_warning": {
+        "name": "Brake fluid level warning"
+      },
+      "coolant_level_warning": {
+        "name": "Coolant level warning"
+      },
+      "oil_level_warning": {
+        "name": "Oil level warning"
+      },
+      "washer_fluid_level_warning": {
+        "name": "Washer fluid level warning"
+      },
+      "engine_status": {
+        "name": "Engine running"
+      },
+      "hood": {
+        "name": "Hood"
+      },
+      "tailgate": {
+        "name": "Tailgate"
+      },
+      "tank_lid": {
+        "name": "Tank lid"
+      },
+      "sunroof": {
+        "name": "Sunroof"
+      },
+      "charger_connected": {
+        "name": "Charger connected"
+      },
+      "charging_active": {
+        "name": "Charging"
+      },
+      "service_due_soon": {
+        "name": "Service due soon"
+      },
+      "any_door_open": {
+        "name": "Any door open"
+      },
+      "any_window_open": {
+        "name": "Any window open"
+      },
+      "any_tire_problem": {
+        "name": "Tire pressure problem"
+      },
+      "hazard_lights_warning": {
+        "name": "Hazard lights warning"
+      },
+      "registration_plate_light_warning": {
+        "name": "Registration plate light warning"
+      },
+      "reverse_lights_warning": {
+        "name": "Reverse lights warning"
+      },
+      "side_mark_lights_warning": {
+        "name": "Side marker lights warning"
+      },
+      "fog_light_front_warning": {
+        "name": "Front fog light warning"
+      },
+      "fog_light_rear_warning": {
+        "name": "Rear fog light warning"
+      },
+      "brake_light_left_warning": {
+        "name": "Brake light left warning"
+      },
+      "brake_light_right_warning": {
+        "name": "Brake light right warning"
+      },
+      "brake_light_center_warning": {
+        "name": "Brake light center warning"
+      },
+      "daytime_running_light_left_warning": {
+        "name": "Daytime running light left warning"
+      },
+      "high_beam_left_warning": {
+        "name": "High beam left warning"
+      },
+      "low_beam_left_warning": {
+        "name": "Low beam left warning"
+      },
+      "daytime_running_light_right_warning": {
+        "name": "Daytime running light right warning"
+      },
+      "high_beam_right_warning": {
+        "name": "High beam right warning"
+      },
+      "low_beam_right_warning": {
+        "name": "Low beam right warning"
+      },
+      "position_light_front_left_warning": {
+        "name": "Position light front left warning"
+      },
+      "turn_indication_front_left_warning": {
+        "name": "Turn signal front left warning"
+      },
+      "door_front_left": {
+        "name": "Door front left"
+      },
+      "window_front_left": {
+        "name": "Window front left"
+      },
+      "tire_front_left": {
+        "name": "Tire pressure front left"
+      },
+      "position_light_front_right_warning": {
+        "name": "Position light front right warning"
+      },
+      "turn_indication_front_right_warning": {
+        "name": "Turn signal front right warning"
+      },
+      "door_front_right": {
+        "name": "Door front right"
+      },
+      "window_front_right": {
+        "name": "Window front right"
+      },
+      "tire_front_right": {
+        "name": "Tire pressure front right"
+      },
+      "position_light_rear_left_warning": {
+        "name": "Position light rear left warning"
+      },
+      "turn_indication_rear_left_warning": {
+        "name": "Turn signal rear left warning"
+      },
+      "door_rear_left": {
+        "name": "Door rear left"
+      },
+      "window_rear_left": {
+        "name": "Window rear left"
+      },
+      "tire_rear_left": {
+        "name": "Tire pressure rear left"
+      },
+      "position_light_rear_right_warning": {
+        "name": "Position light rear right warning"
+      },
+      "turn_indication_rear_right_warning": {
+        "name": "Turn signal rear right warning"
+      },
+      "door_rear_right": {
+        "name": "Door rear right"
+      },
+      "window_rear_right": {
+        "name": "Window rear right"
+      },
+      "tire_rear_right": {
+        "name": "Tire pressure rear right"
+      }
+    },
+    "button": {
+      "climatization_start": {
+        "name": "Start climatization"
+      },
+      "climatization_stop": {
+        "name": "Stop climatization"
+      },
+      "engine_start": {
+        "name": "Start engine"
+      },
+      "engine_stop": {
+        "name": "Stop engine"
+      },
+      "flash": {
+        "name": "Flash lights"
+      },
+      "honk": {
+        "name": "Honk"
+      },
+      "honk_flash": {
+        "name": "Honk and flash"
+      },
+      "lock_reduced_guard": {
+        "name": "Lock (reduced guard)"
+      },
+      "refresh": {
+        "name": "Refresh data"
+      }
+    },
+    "lock": {
+      "lock": {
+        "name": "Lock"
+      }
+    },
+    "device_tracker": {
+      "location": {
+        "name": "Location"
+      }
+    },
+    "image": {
+      "exterior_image": {
+        "name": "Exterior"
+      },
+      "interior_image": {
+        "name": "Interior"
+      }
+    }
+  },
+  "exceptions": {
+    "command_failure": {
+      "message": "Command {command} failed. Status: {status}. Message: {message}"
+    },
+    "invalid_command": {
+      "message": "Invalid command: {command}"
+    },
+    "invalid_schedule": {
+      "message": "Invalid schedule: {message}"
+    },
+    "entry_required": {
+      "message": "Several Volvo cars are set up. Choose which one with entry or device_id."
+    },
+    "no_vehicle": {
+      "message": "Unable to retrieve vehicle details."
+    },
+    "unauthorized": {
+      "message": "Authentication failed. {message}"
+    },
+    "update_failed": {
+      "message": "Unable to update data."
+    }
+  },
+  "issues": {
+    "volvoid_migration": {
+      "title": "Volvo ID migration required for {name}",
+      "description": "Volvo is moving to a new Volvo ID system, and the Volvo API application used by {name} stops working after {deadline}.\n\n1. On the Volvo developer portal, create a **new** API application and tick all scopes. Its client ID starts with `vid-dc-`.\n2. In Home Assistant, go to **Settings > Devices & services > Application credentials** and add the new client ID and secret for Volvo Plus.\n3. Add Volvo Plus again, choose the new credentials, sign in and enter the new VCC API key.\n4. Delete the old Volvo Plus entry and the old credentials."
+    }
+  },
+  "services": {
+    "execute_command": {
+      "name": "Execute command",
+      "description": "Sends a command to the car, for example `climatization-start`, `lock` or `honk-flash`. The command must be one the car supports. Returns the result.",
+      "fields": {
+        "entry": {
+          "name": "Vehicle",
+          "description": "The Volvo Plus entry of the car."
+        },
+        "command": {
+          "name": "Command",
+          "description": "The command name as in Volvo's API, lowercase with hyphens."
+        },
+        "data": {
+          "name": "Data",
+          "description": "Optional command body, for example the runtime for an engine start."
+        }
+      }
+    },
+    "schedule_action": {
+      "name": "Schedule action",
+      "description": "Runs heater, engine start/stop or lock at a clock time or after a countdown. Stored on the server, so it works with the dashboard closed. Fires the event volvo_plus_schedule_fired when done.",
+      "fields": {
+        "entry": {
+          "name": "Vehicle",
+          "description": "The Volvo Plus entry of the car. Not needed if you have one car."
+        },
+        "action": {
+          "name": "Action",
+          "description": "What to do: climatization-start, climatization-stop, engine-start, engine-stop or lock."
+        },
+        "in_minutes": {
+          "name": "Countdown (minutes)",
+          "description": "Run after this many minutes. Use this or Time."
+        },
+        "at": {
+          "name": "Time",
+          "description": "Clock time like 06:45 (next occurrence) or a full date-time like 2026-12-02 06:45."
+        },
+        "repeat": {
+          "name": "Repeat",
+          "description": "none, daily, weekdays or weekends. Only with a clock time."
+        }
+      }
+    },
+    "cancel_schedule": {
+      "name": "Cancel scheduled action",
+      "description": "Cancels one scheduled action, or all if no id is given.",
+      "fields": {
+        "entry": {
+          "name": "Vehicle",
+          "description": "The Volvo Plus entry of the car. Not needed if you have one car."
+        },
+        "job_id": {
+          "name": "Job ID",
+          "description": "The id of the scheduled action. Leave empty to cancel all."
+        }
+      }
+    },
+    "refresh": {
+      "name": "Refresh now",
+      "description": "Reads all data from the car right now. Uses about a dozen API requests.",
+      "fields": {
+        "entry": {
+          "name": "Vehicle",
+          "description": "The Volvo Plus entry of the car."
+        }
+      }
+    }
+  }
+}
