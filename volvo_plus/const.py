@@ -49,7 +49,7 @@ DEFAULT_OPEN_ALERT_MIN = 20
 
 PANEL_URL_PATH = "volvo-plus"
 PANEL_STATIC_URL = "/volvo_plus_static"
-PANEL_VERSION = "0.7.1"
+PANEL_VERSION = "0.7.2"
 
 # minutes
 DEFAULT_FAST_INTERVAL = 1  # doors, lock, windows

@@ -236,6 +236,7 @@ const TYRES = [["tire_front_left", "FL"], ["tire_front_right", "FR"], ["tire_rea
 
 class VolvoPlusBase extends HTMLElement {
   get _cardMode() { return false; }
+  get _loc() { return this.lang === "sv" ? "sv-SE" : "en-GB"; }
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
@@ -621,7 +622,7 @@ class VolvoPlusBase extends HTMLElement {
     const t = this.t, H = this._hist, box = this._refs.hchart; if (!box) return;
     if (!pts || pts.length < 2) { box.replaceChildren(el("div", { class: "empty" }, t.noHistory)); this._refs.hsum.replaceChildren(); this._refs.hhead.textContent = ""; return; }
     const unit = this.st(H.metric)?.attributes?.unit_of_measurement || "";
-    const f = (v) => `${v.toLocaleString(undefined, { maximumFractionDigits: 1 })}${unit ? " " + unit : ""}`;
+    const f = (v) => `${v.toLocaleString(this._loc, { maximumFractionDigits: 1 })}${unit ? " " + unit : ""}`;
     const W = 600, HT = 210, pl = 44, pr = 10, pt = 10, pb = 24;
     const xs = pts.map((x) => x[0]), ys = pts.map((x) => x[1]);
     const x0 = xs[0], x1 = xs[xs.length - 1];
@@ -631,7 +632,7 @@ class VolvoPlusBase extends HTMLElement {
     const line = pts.map((q, i) => `${i ? "L" : "M"}${X(q[0]).toFixed(1)} ${Y(q[1]).toFixed(1)}`).join("");
     const area = `${line}L${X(x1).toFixed(1)} ${HT - pb}L${X(x0).toFixed(1)} ${HT - pb}Z`;
     const grid = [0, 0.5, 1].map((k) => { const y = pt + k * (HT - pt - pb); const v = hi - k * (hi - lo); return `<line class="gl" x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}"/><text x="${pl - 6}" y="${y + 3}" text-anchor="end">${Math.round(v * 10) / 10}</text>`; }).join("");
-    const fmtT = (ms) => H.range <= 24 ? new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : new Date(ms).toLocaleDateString([], { day: "numeric", month: "short" });
+    const fmtT = (ms) => H.range <= 24 ? new Date(ms).toLocaleTimeString(this._loc, { hour: "2-digit", minute: "2-digit" }) : new Date(ms).toLocaleDateString(this._loc, { day: "numeric", month: "short" });
     box.innerHTML = `<svg viewBox="0 0 ${W} ${HT}"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4cc9f0" stop-opacity=".45"/><stop offset="1" stop-color="#4cc9f0" stop-opacity="0"/></linearGradient></defs>
       ${grid}<path d="${area}" fill="url(#hg)"/><path d="${line}" fill="none" stroke="#4cc9f0" stroke-width="2.4" stroke-linejoin="round" style="filter:drop-shadow(0 0 6px #4cc9f0)"/>
       <text x="${pl}" y="${HT - 6}">${fmtT(x0)}</text><text x="${W - pr}" y="${HT - 6}" text-anchor="end">${fmtT(x1)}</text>
@@ -644,7 +645,7 @@ class VolvoPlusBase extends HTMLElement {
       const tx = x0 + ((px - pl) / (W - pl - pr)) * (x1 - x0);
       let best = pts[0]; for (const q of pts) if (Math.abs(q[0] - tx) < Math.abs(best[0] - tx)) best = q;
       hx.setAttribute("x1", X(best[0])); hx.setAttribute("x2", X(best[0])); hc.setAttribute("cx", X(best[0])); hc.setAttribute("cy", Y(best[1]));
-      this._refs.hhead.textContent = `${f(best[1])} · ${new Date(best[0]).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`;
+      this._refs.hhead.textContent = `${f(best[1])} · ${new Date(best[0]).toLocaleString(this._loc, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`;
     });
     svg.addEventListener("pointerleave", () => { hx.setAttribute("x1", -10); hx.setAttribute("x2", -10); hc.setAttribute("cx", -10); this._refs.hhead.textContent = `${t.hNow}: ${f(now)}`; });
     const mk = (l, v) => el("div", { class: "stat" }, el("b", {}, f(v)), el("span", {}, l));
@@ -731,7 +732,7 @@ class VolvoPlusBase extends HTMLElement {
     const eta = n("estimated_charging_time"), charging = v("charging_status") === "charging";
     if (charging && eta != null && eta > 0) {
       const done = new Date(Date.now() + eta * 60000);
-      g1.sub.textContent = `${t.readyAt} ${done.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}${tgt != null ? ` · ${Math.round(tgt)}%` : ""}`;
+      g1.sub.textContent = `${t.readyAt} ${done.toLocaleTimeString(this._loc, { hour: "2-digit", minute: "2-digit" })}${tgt != null ? ` · ${Math.round(tgt)}%` : ""}`;
     } else g1.sub.textContent = charging && tgt != null ? `${t.chargingTarget} ${Math.round(tgt)}%` : (bat != null ? this.fmt("charging_status") : "");
     const p1 = pct != null ? pct : (fuel != null ? clamp(fuel / 60 * 100, 0, 100) : 0);
     g1.fg.style.strokeDasharray = `${p1 * 0.75} 100`;
@@ -739,7 +740,7 @@ class VolvoPlusBase extends HTMLElement {
     const rng = n("distance_to_empty_battery") ?? n("distance_to_empty_tank") ?? n("electric_range");
     g2.big.innerHTML = rng != null ? `${Math.round(rng)}<small>km</small>` : "—";
     g2.lbl.textContent = this.lang === "sv" ? "Räckvidd" : "Range";
-    const odo = n("odometer"); g2.sub.textContent = odo != null ? `${Math.round(odo).toLocaleString()} km` : "";
+    const odo = n("odometer"); g2.sub.textContent = odo != null ? `${Math.round(odo).toLocaleString(this._loc)} km` : "";
     g2.fg.style.strokeDasharray = `${clamp((rng || 0) / 600 * 100, 0, 100) * 0.75} 100`;
 
     }
@@ -754,7 +755,7 @@ class VolvoPlusBase extends HTMLElement {
     // kv cards
     for (const [group, rows] of Object.entries(this._rows))
       for (const [key, span] of Object.entries(rows)) {
-        if (key === "next_scheduled_action") { const s = this.st(key); span.textContent = s?.state && s.state !== "unknown" ? new Date(s.state).toLocaleString() : "—"; }
+        if (key === "next_scheduled_action") { const s = this.st(key); span.textContent = s?.state && s.state !== "unknown" ? new Date(s.state).toLocaleString(this._loc) : "—"; }
         else span.textContent = key === "api_requests" ? `${this.fmt(key)} / 10000` : this.fmt(key);
       }
 
@@ -785,7 +786,7 @@ class VolvoPlusBase extends HTMLElement {
     const setBar = (b, value, warn, max, unit) => {
       b.wrap.style.display = value == null ? "none" : "";
       if (value == null) return;
-      b.val.textContent = `${Math.round(value).toLocaleString()} ${unit}`;
+      b.val.textContent = `${Math.round(value).toLocaleString(this._loc)} ${unit}`;
       b.fill.style.width = `${clamp(value / max * 100, 2, 100)}%`;
       b.fill.style.background = b.fill.style.color = value <= warn ? "var(--bad)" : value <= warn * 2 ? "var(--warn)" : "var(--ok)";
     };
@@ -827,7 +828,7 @@ class VolvoPlusBase extends HTMLElement {
       const d = 0.004, src = `https://www.openstreetmap.org/export/embed.html?bbox=${lo - d * 1.6},${la - d},${lo + d * 1.6},${la + d}&layer=mapnik&marker=${la},${lo}`;
       this._refs.mapbox.replaceChildren(el("iframe", { class: "map", src, loading: "lazy" }));
     }
-    const rows = [[this.t.location, `${la.toFixed(5)}, ${lo.toFixed(5)}`], [this.t.reported, s.attributes.reported_by_car ? new Date(s.attributes.reported_by_car).toLocaleString() : "—"]];
+    const rows = [[this.t.location, `${la.toFixed(5)}, ${lo.toFixed(5)}`], [this.t.reported, s.attributes.reported_by_car ? new Date(s.attributes.reported_by_car).toLocaleString(this._loc) : "—"]];
     const link = el("a", { href: `https://www.google.com/maps?q=${la},${lo}`, target: "_blank", rel: "noopener", style: "color:var(--accent)" }, this.t.openMap);
     this._refs.compass.style.transform = `rotate(${(parseFloat(heading) || 0)}deg)`;
     this._refs.locKv.replaceChildren(...rows.map(([a, b]) => el("div", { class: "r" }, el("span", {}, a), el("span", {}, b))),
@@ -846,7 +847,7 @@ class VolvoPlusBase extends HTMLElement {
       "engine-start": [t.engOn, "mdi:engine"], "engine-stop": [t.engOff, "mdi:engine-off"], lock: [t.lock, "mdi:car-door-lock"] };
     const rep = { none: "", daily: t.daily, weekdays: t.weekdays, weekends: t.weekends };
     if (!jobs.length) { this._refs.jobs.replaceChildren(el("div", { class: "empty" }, t.none)); return; }
-    const hm = (d) => new Date(d).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const hm = (d) => new Date(d).toLocaleTimeString(this._loc, { hour: "2-digit", minute: "2-digit" });
     this._refs.jobs.replaceChildren(...jobs.map((j) => {
       const [name, ic] = names[j.action] || [j.action, "mdi:clock"];
       const group = j.action.startsWith("engine") ? "engine" : "climatization";
@@ -854,10 +855,10 @@ class VolvoPlusBase extends HTMLElement {
       const meta = el("div", { class: "meta" }, el("b", {}, name));
       if (j.auto) {
         cd.dataset.auto = "1"; cd.dataset.ready = j.ready_at; cd.dataset.group = group;
-        meta.append(el("span", {}, `${t.readyAt} ${hm(j.ready_at)} · ${new Date(j.ready_at).toLocaleDateString()}${rep[j.repeat] ? " · " + rep[j.repeat] : ""} · auto`),
+        meta.append(el("span", {}, `${t.readyAt} ${hm(j.ready_at)} · ${new Date(j.ready_at).toLocaleDateString(this._loc)}${rep[j.repeat] ? " · " + rep[j.repeat] : ""} · auto`),
           el("span", { class: "ainfo", style: "display:block;color:#c9d6ee" }));
       } else {
-        meta.append(el("span", {}, `${j.lead > 0 ? `${t.readyAt} ${hm(j.ready_at)} (${j.lead} ${t.minBefore}) · ` : ""}${new Date(j.run_at).toLocaleString()}${rep[j.repeat] ? " · " + rep[j.repeat] : ""}`));
+        meta.append(el("span", {}, `${j.lead > 0 ? `${t.readyAt} ${hm(j.ready_at)} (${j.lead} ${t.minBefore}) · ` : ""}${new Date(j.run_at).toLocaleString(this._loc)}${rep[j.repeat] ? " · " + rep[j.repeat] : ""}`));
       }
       return el("div", { class: "job" }, icon(ic), meta, cd,
         el("button", { class: "ghost", onclick: async () => { try { await this._hass.callService(DOMAIN, "cancel_schedule", { device_id: this._device, job_id: j.id }); } catch (e) { this._toast(e.message, "err"); } } }, t.cancelJob));
@@ -880,7 +881,7 @@ class VolvoPlusBase extends HTMLElement {
       n.style.opacity = e.skip ? 0.35 : 1;
       const temp = e.c == null ? `${t.noTemp}` : `${t.outdoor} ${e.c.toFixed(0)} °C`;
       if (info) info.textContent = e.skip ? `${temp} > ${e.lim} °C → ${t.wontStart}`
-        : `${t.startsAt} ${e.start.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} (${temp} → ${e.m} ${t.minutes})`;
+        : `${t.startsAt} ${e.start.toLocaleTimeString(this._loc, { hour: "2-digit", minute: "2-digit" })} (${temp} → ${e.m} ${t.minutes})`;
     });
     this.shadowRoot?.querySelectorAll?.(".cd[data-run]").forEach((n) => {
       let s = Math.round((new Date(n.dataset.run) - Date.now()) / 1000);
@@ -899,7 +900,7 @@ class VolvoPlusBase extends HTMLElement {
       const ts = s.attributes.reported_by_car;
       const val = this._hass.formatEntityState ? (() => { try { return this._hass.formatEntityState(s); } catch (e) { return s.state; } })() : s.state;
       return el("tr", { "data-q": `${s.attributes.friendly_name} ${s.entity_id}`.toLowerCase() },
-        el("td", {}, s.attributes.friendly_name || s.entity_id, el("small", {}, s.entity_id + (ts ? ` · ${new Date(ts).toLocaleString()}` : ""))), el("td", {}, val));
+        el("td", {}, s.attributes.friendly_name || s.entity_id, el("small", {}, s.entity_id + (ts ? ` · ${new Date(ts).toLocaleString(this._loc)}` : ""))), el("td", {}, val));
     }));
     this._filterAll();
   }
