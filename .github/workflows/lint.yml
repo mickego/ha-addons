@@ -5,7 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        addon: [iptv_epg_reminder, reminders_pro]
+        addon: [iptv_epg_reminder, reminders_pro, volvo_plus]
     steps:
       - uses: actions/checkout@v4
       - uses: frenck/action-addon-linter@v2
